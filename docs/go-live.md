@@ -11,4 +11,6 @@ Use an isolated staging project and two consenting test accounts first. The brow
 7. Follow [Android builds](android.md) for a development client or internal APK. For production EAS, set the same client variables and GOOGLE_SERVICES_JSON as a file variable in the production environment. The production profile rejects a missing API origin or missing client settings. The guard cannot verify key validity.
 8. Enable notifications from Profile on each phone. On phone A invite B. Verify A cannot see B before approval. Approve on B and verify a new fix appears on A. Test pause, resume, revocation, reconnect, expiry and background restrictions on both phones. Check that an already open viewer loses its marker. Record delivery times and failures.
 
+Run `npm run check:live` from mobile with Node 22 or later to validate the local client settings before building. The GitHub Actions workflow checks the API, PostgreSQL migrations, client tests and bundles without access to live credentials.
+
 Do not enable a public release until completing the [release checks](verification.md), dependency remediation, security review, backup recovery drill, monitoring and incident response setup. No public infrastructure is provisioned by cloning the repository.

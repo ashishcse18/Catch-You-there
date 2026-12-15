@@ -1,0 +1,61 @@
+name: Verify LiveTrack
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: livetrack_test
+          POSTGRES_USER: livetrack
+          POSTGRES_PASSWORD: test-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U livetrack -d livetrack_test"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -ntp -f backend/pom.xml verify
+        env:
+          LIVETRACK_TEST_DB: 'true'
+          POSTGRES_USER: livetrack
+          POSTGRES_PASSWORD: test-${{ github.run_id }}-${{ github.run_attempt }}
+          DATABASE_URL: jdbc:postgresql://localhost:${{ job.services.db.ports[5432] }}/livetrack_test
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci --no-audit
+      - run: npm run check
+      - run: npm test
+      - run: npm run build:web
+      - run: npx expo export --platform android --output-dir dist-android
+        env:
+          EXPO_PUBLIC_API_URL: https://localhost
