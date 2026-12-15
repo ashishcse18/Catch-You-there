@@ -1,0 +1,38 @@
+name: livetrack
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: livetrack
+      POSTGRES_USER: livetrack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U livetrack -d livetrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    volumes:
+      - data:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    profiles: ["cache"]
+  api:
+    build: ../backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/livetrack
+      POSTGRES_USER: livetrack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase.json
+      ENABLE_DOCS: ${ENABLE_DOCS:-false}
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN}
+      FORWARDED_HEADERS: framework
+      REQUIRE_HTTPS: "true"
+    volumes:
+      - ${FIREBASE_ADMIN_FILE:?Set FIREBASE_ADMIN_FILE}:/run/secrets/firebase.json:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+volumes:
+  data: {}

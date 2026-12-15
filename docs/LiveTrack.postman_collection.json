@@ -1,0 +1,528 @@
+{
+  "info": {
+    "name": "LiveTrack",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "https://localhost"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "deviceKey",
+      "value": ""
+    },
+    {
+      "key": "device",
+      "value": ""
+    },
+    {
+      "key": "request",
+      "value": ""
+    },
+    {
+      "key": "viewer",
+      "value": ""
+    },
+    {
+      "key": "circle",
+      "value": ""
+    },
+    {
+      "key": "zone",
+      "value": ""
+    },
+    {
+      "key": "pairingToken",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST register",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/register",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Android\",\n  \"model\": \"Android\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET state",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/state",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST sharing",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/sharing",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"active\": true,\n  \"days\": 0,\n  \"alerts\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "POST position",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/position",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lat\": 37.77,\n  \"lng\": -122.41,\n  \"accuracy\": 15,\n  \"battery\": 75,\n  \"recordedAt\": \"{{$isoTimestamp}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST invite",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/invite",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"address\": \"member@example.com\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST link",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/link",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "POST redeem",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/redeem",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{pairingToken}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST answer",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/answer",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"{{request}}\",\n  \"accept\": true,\n  \"minutes\": 60,\n  \"history\": false,\n  \"alerts\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE viewers/{{viewer}}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/viewers/{{viewer}}",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET history?device={{device}}&start=2026-01-01T00:00:00Z",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/history?device={{device}}&start=2026-01-01T00:00:00Z",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DELETE history",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/history",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST circles",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/circles",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Family\"\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE circles/{{circle}}/{{viewer}}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/circles/{{circle}}/{{viewer}}",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST zones",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/zones",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Home\",\n  \"lat\": 37.77,\n  \"lng\": -122.41,\n  \"radius\": 200\n}"
+        }
+      }
+    },
+    {
+      "name": "POST zones/{{zone}}",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/zones/{{zone}}",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "DELETE zones/{{zone}}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/zones/{{zone}}",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST contacts",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/contacts",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"{{viewer}}\",\n  \"trusted\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "POST read",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/read",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "POST ring/{{device}}",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/ring/{{device}}",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "DELETE devices/{{device}}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/devices/{{device}}",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST sos",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/sos",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"point\": {\n    \"lat\": 37.77,\n    \"lng\": -122.41,\n    \"recordedAt\": \"{{$isoTimestamp}}\"\n  },\n  \"live\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE account",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/account",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST pause",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/pause",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "POST resume",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/resume",
+        "header": [
+          {
+            "key": "X-Device-Key",
+            "value": "{{deviceKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    }
+  ]
+}

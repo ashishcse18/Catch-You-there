@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/livetrack}
+    username: ${POSTGRES_USER:livetrack}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+  jackson:
+    time-zone: UTC
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+  port: ${PORT:8080}
+  forward-headers-strategy: ${FORWARDED_HEADERS:none}
+livetrack:
+  require-https: ${REQUIRE_HTTPS:true}
+  origin: ${APP_ORIGIN:https://localhost}
+springdoc:
+  api-docs.enabled: ${ENABLE_DOCS:false}
+  swagger-ui.enabled: ${ENABLE_DOCS:false}
