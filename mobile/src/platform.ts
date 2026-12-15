@@ -14,7 +14,13 @@ import {
 import { Client } from '@stomp/stompjs'
 import axios from 'axios'
 const url = process.env.EXPO_PUBLIC_API_URL
-export const live = !!url
+export const live = !!(
+  url?.startsWith('https://') && typeof window !== 'undefined' && url === window.location.origin &&
+  process.env.EXPO_PUBLIC_FIREBASE_API_KEY?.trim() &&
+  process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID?.trim() &&
+  process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim() &&
+  process.env.EXPO_PUBLIC_FIREBASE_APP_ID?.trim()
+)
 const auth = live
   ? getAuth(
       initializeApp({
@@ -70,7 +76,7 @@ export const permission = async () => {
   throw Error('Enable location on the Android phone itself.')
 }
 export const getFix = async (): Promise<Fix> => {
-  throw Error('Demo mode')
+  throw Error('Use the Android app to send your location.')
 }
 export const api = async <T = unknown>(path: string, body?: unknown): Promise<T> => {
   const remove = path.startsWith('-')

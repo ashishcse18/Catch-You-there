@@ -1,12 +1,12 @@
 # LiveTrack
 
-For deployment, follow the [Android service checklist](docs/go-live.md) and [web finder and monthly plan setup](docs/finder.md). The repository contains source. Build the web demo once before using the Windows launcher.
+For deployment, follow the [Android service checklist](docs/go-live.md) and [web finder and monthly plan setup](docs/finder.md). The repository contains source. Build the web client once before using the Windows launcher.
 
-LiveTrack is an Android location-sharing project with a local, interactive demo. The demo starts on a map of San Francisco with fictional people and sample journeys. It never collects GPS fixes, uses Firebase, sends invitations or contacts emergency services. Use Profile to change the theme. The orange Demo indicator explains the sample data.
+LiveTrack starts with an empty account state. Devices appear after authentication and registration. Location pins require a GPS reading from an authorized phone.
 
 ## Run the preview
 
-On Windows, if you have the prebuilt demo and Node.js installed, double-click **Start LiveTrack.cmd**. Leave the terminal open. The [verification notes](docs/verification.md) describe the tests, known dependency advisories and remaining device checks.
+On Windows, if you have the prebuilt client and Node.js installed, double-click **Start LiveTrack.cmd**. Leave the terminal open. The [verification notes](docs/verification.md) describe the tests, known dependency advisories and remaining device checks.
 
 Use Node 22 or 24 and npm. In PowerShell run
 
@@ -17,19 +17,13 @@ npm.cmd run build:web
 npm.cmd run preview
 ```
 
-Open [LiveTrack on this computer](http://127.0.0.1:8087). After the first build, only the last command is needed. For development, use `npm run web` instead. Leave EXPO_PUBLIC_API_URL empty for sample devices. The browser uses Leaflet with online street tiles and falls back to a limited area in the preview if tiles fail. A live deployment uses the same HTTPS origin for the browser, API and WebSocket.
-
-* Select someone on the map or in the list to view their last update and battery.
-* Select the circle name to switch groups. The plus button opens invitations.
-* Open Connections to approve a sample request. Stop sharing from the map to revoke access. Re-enabling location leaves old grants revoked.
-* Use History to view a trip and export a day. Alerts manages saved places. Profile holds devices, trusted contacts, privacy and tracking options.
-* Sample changes reset on reload except for display and update preferences.
+Open [LiveTrack on this computer](http://127.0.0.1:8087). This local HTTP server shows the setup screen only. To sign in, configure Firebase and serve the web build, API and WebSocket on the same HTTPS origin. Rebuild after changing mobile/.env. Map outages show an error.
 
 ## Project layout
 
 | Directory | Purpose |
 | --- | --- |
-| [mobile](mobile) | Expo Router, TypeScript, Android integrations and responsive demo |
+| [mobile](mobile) | Expo Router, TypeScript, Android integrations and responsive web viewer |
 | [backend](backend) | Java 21, Spring Boot, Firebase Admin and STOMP |
 | [database](database/README.md) | Schema notes and retention |
 | [infrastructure](infrastructure) | Docker Compose, Postgres, optional Redis and TLS proxy example |
@@ -63,4 +57,4 @@ This is a development project. Before public use, review dependencies and platfo
 
 ## Credits
 
-Demo map data by [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. Sample portraits from [Random User](https://randomuser.me/photos) are for the demo. Replace them before distributing branded samples. Inter is supplied by Expo Google Fonts. The supplied architecture diagram is preserved in docs.
+Web map data by [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. Inter is supplied by Expo Google Fonts. The supplied architecture diagram is preserved in docs.

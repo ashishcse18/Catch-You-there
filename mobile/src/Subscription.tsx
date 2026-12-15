@@ -78,7 +78,7 @@ export function Subscription() {
           <T w={3} size={22}>
             {report ? report.km.toFixed(1) + ' km · ' + report.days + ' days' : 'Preparing report…'}
           </T>
-          <Note>{report?.samples || 0} saved readings · Days counted in UTC</Note>
+          {report && <Note>{report.samples} saved readings · Days counted in UTC</Note>}
         </>
       ) : !plan.enabled || !key ? (
         <Note>Billing is unavailable in this build.</Note>

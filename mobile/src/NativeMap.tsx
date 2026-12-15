@@ -1,1 +1,1 @@
-export { default } from './MapBase'
+export { default } from './NativeMap.web'

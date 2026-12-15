@@ -2,7 +2,7 @@
   "name": "livetrack",
   "private": true,
   "version": "1.0.0",
-  "description": "Consent-based location sharing for Android with a local map demo.",
+  "description": "Consent-based location sharing for Android and web.",
   "overrides": {
     "@grpc/grpc-js": "^1.14.0",
     "postcss": "^8.5.35"

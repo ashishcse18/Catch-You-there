@@ -14,7 +14,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import Constants from 'expo-constants'
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated'
 import { MaterialCommunityIcons as M } from '@expo/vector-icons'
 import { live, connect, session, register, restore } from '../src/platform'
@@ -56,7 +55,6 @@ import {
   useC,
   useWide,
 } from '../src/ui'
-import DemoMap from '../src/MapBase'
 import NativeMap from '../src/NativeMap'
 import { Page, Sheet, Auth } from '../src/pages'
 
@@ -147,8 +145,7 @@ function Header() {
       <Brand />
       {wide && <Nav />}
       <View style={[row, { gap: wide ? 22 : 12 }]}>
-        {!wide && !live && <Demo />}
-        {live && Platform.OS === 'web' ? (
+        {Platform.OS === 'web' ? (
           <Round icon="log-out" label="Sign out" act={() => open('Sign out')} />
         ) : (
           <Tap
@@ -182,23 +179,12 @@ function Header() {
     </View>
   )
 }
-function Demo() {
-  const c = useC()
-  return (
-    <Tap label="About demo mode" onPress={() => open('Demo mode')} style={[row, { gap: 6 }]}>
-      <View style={{ width: 7, height: 7, backgroundColor: '#F3A13A', borderRadius: 5 }} />
-      <T size={12} w={2} color={c.muted}>
-        Demo
-      </T>
-    </Tap>
-  )
-}
 function Sharing() {
   const c = useC(),
     { data, offline } = useStore(),
     dev = me(data)
   const active = !!dev.active
-  if (live && Platform.OS === 'web')
+  if (Platform.OS === 'web')
     return (
       <Button
         title={offline ? 'Reconnect' : 'Refresh devices'}
@@ -437,8 +423,7 @@ function Dashboard() {
   const otherDevice = data.devices.find((d) => d.id === s.focus?.id && d.id !== data.device)
   const allowedRoute =
     s.routeOwner === data.device || members.some((m) => m.id === s.routeOwner && m.allowHistory)
-  const googleMap = Platform.OS === 'android' && (live || !!Constants.expoConfig?.extra?.mapsConfigured)
-  const Base = googleMap || Platform.OS === 'web' ? NativeMap : DemoMap
+  const googleMap = Platform.OS === 'android'
   const selectGeo = useCallback((pin: Geo) => set({ pin }), [])
   const map = tab === 'Map' || pick || showRoute
   const panelWidth = wide ? Math.min(380, Math.max(328, size.width * 0.27)) : size.width
@@ -487,7 +472,7 @@ function Dashboard() {
             }}
           >
             <View style={{ position: 'absolute', left: -inset / 2, width: size.width, height: '100%' }}>
-              <Base
+              <NativeMap
                 width={size.width + inset}
                 inset={inset}
                 height={mapHeight}
@@ -506,25 +491,6 @@ function Dashboard() {
               />
             </View>
           </View>
-          {wide && !live && (
-            <View
-              style={[
-                shade,
-                center,
-                {
-                  position: 'absolute',
-                  top: 24,
-                  right: 86,
-                  height: 46,
-                  backgroundColor: c.paper,
-                  borderRadius: 16,
-                  paddingHorizontal: 16,
-                },
-              ]}
-            >
-              <Demo />
-            </View>
-          )}
           <View style={[control, { position: 'absolute', top: wide ? 24 : 14, right: wide ? 24 : 14 }]}>
             {btn(
               'layers',
@@ -760,15 +726,9 @@ export default function Home() {
   useEffect(() => {
     const timer = setInterval(() => {
       const d = read().data
-      const sample = (p: Member) =>
-        !live && hasFix(p) && p.id !== 'olivia' && p.id !== 'tablet'
-          ? { ...p, recordedAt: new Date(Date.now() - (p.id === 'james' ? 62000 : 9000)).toISOString() }
-          : p
       set({
         data: {
           ...d,
-          devices: d.devices.map(sample),
-          people: d.people.map(sample),
           viewers: d.viewers.filter((v) => !v.expiresAt || Date.parse(v.expiresAt) > Date.now()),
         },
       })

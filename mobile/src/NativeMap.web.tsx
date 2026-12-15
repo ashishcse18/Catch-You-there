@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type * as Leaflet from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { Asset } from 'expo-asset'
-import OfflineMap, { MapProps } from './MapBase'
+import type { MapProps } from './MapBase'
 import { hasFix, Geo, liveNow } from './model'
 import { detail, useStore } from './store'
-import { live } from './platform'
 
 const xy = (p: Geo): [number, number] => [p.lat, p.lng]
 const tiles = process.env.EXPO_PUBLIC_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -27,7 +25,7 @@ export default function WorldMap(props: MapProps) {
     if (!engine || !host.current || down) return
     const m = engine
       .map(host.current, { zoomControl: false, attributionControl: false, worldCopyJump: true })
-      .setView([20, 78], 4)
+      .fitWorld()
     engine.control.attribution({ prefix: false }).addTo(m)
     const layer = engine.tileLayer(tiles, {
       maxZoom: 19,
@@ -65,7 +63,7 @@ export default function WorldMap(props: MapProps) {
         maxZoom: 16,
         animate: false,
       })
-    else map.setView([20, 78], 4)
+    else map.fitWorld()
   }, [map, keys, focus?.id, focus?.lat, focus?.lng, width, height, pad, path.length, down])
   useEffect(() => {
     if (!map || down) return
@@ -106,13 +104,7 @@ export default function WorldMap(props: MapProps) {
         ';color:' +
         color +
         ';font:bold 19px Arial;overflow:hidden'
-      if (p.photo) {
-        const img = document.createElement('img')
-        img.src = Asset.fromModule(p.photo).uri
-        img.width = 42
-        img.height = 42
-        face.append(img)
-      } else face.textContent = p.model ? '▣' : p.name.charAt(0)
+      face.textContent = p.model ? '▣' : p.name.charAt(0)
       const label = document.createElement('span')
       label.style.cssText =
         'white-space:nowrap;max-width:122px;overflow:hidden;text-overflow:ellipsis;border-radius:16px;padding:5px 10px;font:600 12px system-ui;color:#19213b;background:white'
@@ -140,7 +132,6 @@ export default function WorldMap(props: MapProps) {
       g.remove()
     }
   }, [map, engine, props, down])
-  if (down && !live) return <OfflineMap {...props} />
   if (down)
     return <div style={{ padding: 40 }}>Map tiles unavailable. Check your connection and reload.</div>
   return (

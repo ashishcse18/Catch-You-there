@@ -3,7 +3,6 @@ import { View, ScrollView, Platform } from 'react-native'
 import { live, api, saveFile, login, register, restore } from './platform'
 import { useStore, set, read, me, open, detail, job, update, toast, refresh, prefer } from './store'
 import { Fix, meters, when, expires, directions } from './model'
-import { demoTrip } from './demo'
 import {
   T,
   Tap,
@@ -70,7 +69,14 @@ export function Auth() {
         <T w={3} size={27} style={{ marginTop: 10 }}>
           {titles[step]}
         </T>
-        {step === 'welcome' ? (
+        {!live ? (
+          <>
+            <Note>Sign-in is unavailable on this installation. Your location stays private until you connect a phone and enable sharing.</Note>
+            <Entry icon="server" title="Service setup required"
+              hint={Platform.OS === 'web' ? 'Configure Firebase and open LiveTrack at its secure API address.' : 'Connect Firebase, Google Maps and the LiveTrack service, then rebuild the app.'} />
+            {Platform.OS === 'web' && <Button title="Reload" act={() => window.location.reload()} />}
+          </>
+        ) : step === 'welcome' ? (
           <>
             <Note>
               Sign in with the same account you use in LiveTrack on your phone. Each phone needs
@@ -108,7 +114,7 @@ export function Auth() {
               <Note>Open the verification link in your email, then come back here.</Note>
             ) : (
               <Input
-                placeholder={step === 'phone' ? '+91 98765 43210' : 'Email address'}
+                placeholder={step === 'phone' ? 'Phone with country code' : 'Email address'}
                 keyboardType={step === 'phone' ? 'phone-pad' : 'email-address'}
                 value={value}
                 onChangeText={change}
@@ -186,18 +192,16 @@ function History() {
     let keep = true
     set({ route: [], routeOwner: device })
     if (ok) {
-      if (live)
         api<Fix[]>('history?device=' + device + '&start=' + encodeURIComponent(date.toISOString()))
           .then((r) => {
             if (keep) set({ route: r })
           })
           .catch(() => toast('Could not load history.'))
-      else if (!s.erased && offset < (self.historyDays || 0)) set({ route: demoTrip(date) })
     }
     return () => {
       keep = false
     }
-  }, [device, offset, ok, s.erased, self.historyDays])
+  }, [device, offset, ok, self.historyDays])
   const distance = route.slice(1).reduce((sum, p, i) => sum + meters(p, route[i]), 0)
   const clock = (p: Fix) =>
     new Date(p.recordedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -427,7 +431,7 @@ export function Page() {
                 {data.name}
               </T>
               <T color={c.muted} size={13}>
-                {live ? self.model : 'Demo account'}
+                {self.model}
               </T>
             </View>
             <Line />
@@ -446,11 +450,7 @@ export function Page() {
               title="Dark mode"
               right={<Toggle label="Dark mode" value={s.dark} act={(dark) => prefer({ dark })} />}
             />
-            {live ? (
               <Entry icon="log-out" title="Sign out" red act={() => open('Sign out')} />
-            ) : (
-              <Entry icon="info" title="About the demo" act={() => open('Demo mode')} />
-            )}
           </>
         )}
       </ScrollView>

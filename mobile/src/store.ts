@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api, live, stop, start, permission, clearPending } from './platform'
-import { example, simulate } from './demo'
 import { Data, empty, expires, Member, Geo, Fix } from './model'
 
 export const tabs = ['Map', 'Connections', 'History', 'Alerts', 'Profile'] as const
@@ -19,7 +18,6 @@ type State = {
   message: string
   seconds: number
   background: boolean
-  erased: boolean
   link: string
   token: string
   route?: Fix[]
@@ -29,10 +27,10 @@ type State = {
   showRoute?: boolean
 }
 export const useStore = create<State>(() => ({
-  data: live ? empty : example(),
+  data: empty,
   tab: 'Map',
   sheet: '',
-  circle: live ? '@devices' : 'family',
+  circle: '@devices',
   selected: '',
   dark: false,
   offline: false,
@@ -40,7 +38,6 @@ export const useStore = create<State>(() => ({
   message: '',
   seconds: 15,
   background: false,
-  erased: false,
   link: '',
   token: '',
 }))
@@ -147,6 +144,7 @@ export async function refresh() {
   }
 }
 export async function update(op: string, payload: any = {}) {
+  if (!live || !read().data.uid) throw Error('Sign in to continue.')
   const s = read()
   const current = me(s.data)
   if (
@@ -158,10 +156,6 @@ export async function update(op: string, payload: any = {}) {
     throw Error('Resume or stop sharing first.')
   if (current.activeUntil && op === 'sharing' && payload.active)
     throw Error('Stop the temporary SOS session before changing settings.')
-  if (!live) {
-    set({ data: simulate(s.data, op, payload), erased: s.erased || op === '-history' })
-    return
-  }
   const enable =
     op === 'resume' ||
     (op === 'sharing' && payload.active) ||

@@ -8,11 +8,11 @@ if errorlevel 1 (
   exit /b 1
 )
 if not exist "dist\index.html" (
-  echo Build the demo first. See the README for instructions.
+  echo Build the web app first. See the README for instructions.
   pause
   exit /b 1
 )
-echo LiveTrack demo at http://127.0.0.1:8087
+echo LiveTrack at http://127.0.0.1:8087
 echo Leave this window open while using the preview.
 node preview.cjs --open
 if errorlevel 1 pause

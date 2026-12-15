@@ -19,7 +19,6 @@ export type Member = Named &
     expiresAt?: string
     allowHistory?: boolean
     allowAlerts?: boolean
-    photo?: number
     tint?: string
     active?: boolean
     paused?: boolean

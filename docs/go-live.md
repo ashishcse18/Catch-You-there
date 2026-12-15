@@ -1,6 +1,6 @@
-# From demo to a two-phone pilot
+# Two-phone pilot
 
-Use an isolated staging project and two consenting test accounts first. The browser preview always uses fictional positions.
+Use an isolated staging project and two consenting test accounts first. Use the configured HTTPS site for browser sign-in.
 
 1. In [Firebase Console](https://console.firebase.google.com/) create a project. Register the Android package `app.livetrack.mobile`. Add the signing SHA-1 and SHA-256 fingerprints for each build. Enable email/password, Google and phone in Authentication and configure phone test numbers. Set SMS limits before using real numbers. Enable Firebase Cloud Messaging API. Follow [Android registration](https://firebase.google.com/docs/android/setup).
 2. Download the updated Android client file to `mobile/google-services.json`. Copy `mobile/.env.example` to `mobile/.env`. In Google Cloud Credentials copy the **Web application** OAuth client ID for the same Firebase project into EXPO_PUBLIC_GOOGLE_CLIENT_ID. Use the web client ID, even for Android.

@@ -15,7 +15,7 @@ npx.cmd expo run:android
 npx.cmd expo start --dev-client
 ```
 
-Use an Expo development build for background service checks. Expo Go lacks the required native configuration. With no API URL, the Android client uses the same bundled demo as the browser.
+Use an Expo development build for background service checks. Expo Go lacks the required native configuration. Missing service configuration disables sign-in.
 
 ## APK and store bundle
 

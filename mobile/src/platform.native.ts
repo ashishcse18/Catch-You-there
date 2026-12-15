@@ -1,3 +1,4 @@
+import Constants from 'expo-constants'
 import * as Secure from 'expo-secure-store'
 import * as Crypto from 'expo-crypto'
 import * as Device from 'expo-device'
@@ -14,7 +15,7 @@ import axios from 'axios'
 import { canUpload, Fix, nextDelay, Data } from './model'
 
 const url = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '')
-export const live = !!url
+export const live = !!(url?.startsWith('https://') && Constants.expoConfig?.extra?.mapsConfigured && process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID?.trim())
 const auth = () =>
   (require('@react-native-firebase/auth') as typeof import('@react-native-firebase/auth')).default()
 let confirmation: Awaited<ReturnType<ReturnType<typeof auth>['signInWithPhoneNumber']>> | undefined

@@ -48,7 +48,6 @@ export default function NativeMap({ people, focus, self, zoom, zones, layer, geo
         fit()
       }}
       onRegionChangeComplete={(r) => geo?.({ lat: r.latitude, lng: r.longitude })}
-      initialRegion={{ latitude: 20.59, longitude: 78.96, latitudeDelta: 27, longitudeDelta: 27 }}
     >
       {zones
         .filter((z) => z.enabled)
@@ -64,11 +63,11 @@ export default function NativeMap({ people, focus, self, zoom, zones, layer, geo
       {path.length > 1 && (
         <Polyline coordinates={path.map(coords)} strokeColor="#5D50EC" strokeWidth={5} />
       )}
-      {fixes.map((p) => (
+      {fixes.filter((p) => p.accuracy != null && p.accuracy > 0).map((p) => (
         <Circle
           key={'accuracy' + p.id}
           center={coords(p)}
-          radius={p.accuracy || 5}
+          radius={p.accuracy!}
           strokeColor="#6355ff70"
           fillColor="#6355ff20"
         />

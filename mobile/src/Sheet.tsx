@@ -3,7 +3,7 @@ import { View, Share, Platform } from 'react-native'
 import * as Clipboard from 'expo-clipboard'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import QRCode from 'react-native-qrcode-svg'
-import { api, live, getFix, logout, register, stop, start } from './platform'
+import { api, getFix, logout, register, stop, start } from './platform'
 import {
   useStore,
   set,
@@ -42,12 +42,6 @@ import { Subscription } from './Subscription'
 
 function Scanner() {
   const [permission, request] = useCameraPermissions()
-  if (!live)
-    return (
-      <Note>
-        Camera pairing is available in a configured Android build. This demo uses fictional connections.
-      </Note>
-    )
   if (!permission?.granted)
     return (
       <>
@@ -101,9 +95,7 @@ export function Sheet() {
   }
   const link = () =>
     job(async () => {
-      const result = live
-        ? await api<{ token: string }>('link', { circle: mine ? s.circle : null })
-        : { token: 'demo' }
+      const result = await api<{ token: string }>('link', { circle: mine ? s.circle : null })
       set({ sheet: 'Invitation link', link: 'livetrack:///pair?token=' + result.token })
     })
   const days = [0, 1, 7, 30]
@@ -135,21 +127,6 @@ export function Sheet() {
             hint="Use Profile → Tracking settings on that phone. Android will display a notification."
           />
           <Button title="Done" act={close} />
-        </>
-      )
-    case 'Demo mode':
-      return (
-        <>
-          <Note>
-            Explore LiveTrack with fictional people and sample locations in San Francisco. This preview
-            never reads GPS, contacts anyone or sends an SOS.
-          </Note>
-          <Entry
-            icon="info"
-            title="Map data"
-            hint="Online map with OpenStreetMap data. Offline preview by OpenFreeMap and OpenMapTiles. Portraits from Random User."
-          />
-          <Button title="Back to LiveTrack" act={close} />
         </>
       )
     case 'Details':
@@ -211,7 +188,7 @@ export function Sheet() {
                   exit(
                     'ring/' + p.id,
                     {},
-                    live ? 'Notification requested' : 'Demo only · no notification sent',
+                    'Notification requested',
                   )
                 }
               />
@@ -263,7 +240,7 @@ export function Sheet() {
             Registered members receive a private in-app request.
           </Note>
           <Input
-            placeholder={email ? 'name@example.com' : '+91 98765 43210'}
+            placeholder={email ? 'Email address' : 'Phone with country code'}
             value={value}
             onChangeText={change}
             keyboardType={email ? 'email-address' : 'phone-pad'}
@@ -276,9 +253,7 @@ export function Sheet() {
               exit(
                 'invite',
                 { address, circle: mine ? s.circle : null },
-                live
-                  ? 'If the account is eligible, it will receive your request.'
-                  : 'Demo only · no invitation sent',
+                'If the account is eligible, it will receive your request.'
               )
             }
           />
@@ -295,12 +270,8 @@ export function Sheet() {
             <QRCode value={s.link} size={200} />
           </View>
           <Note>
-            {live
-              ? 'Use once within 10 minutes. The recipient must approve before sharing starts.'
-              : 'This example code does not connect real devices.'}
+            Use once within 10 minutes. The recipient must approve before sharing starts.
           </Note>
-          {live ? (
-            <>
               <Button
                 title="Share link"
                 icon="share-2"
@@ -321,15 +292,6 @@ export function Sheet() {
                   })
                 }
               />
-            </>
-          ) : (
-            <Button
-              title="Preview a request"
-              act={() => {
-                set({ sheet: 'Open invitation', token: 'demo' })
-              }}
-            />
-          )}
         </>
       )
     case 'Open invitation':
@@ -711,7 +673,7 @@ export function Sheet() {
             }
           />
           <Entry icon="trash-2" title="Delete saved trips" act={more('Delete history')} red />
-          {live && <Entry icon="user-x" title="Delete account" act={more('Delete account')} red />}
+          <Entry icon="user-x" title="Delete account" act={more('Delete account')} red />
         </>
       )
     case 'Settings':
@@ -754,7 +716,7 @@ export function Sheet() {
               />
             }
           />
-          {live && (
+          {Platform.OS === 'android' && (
             <Entry
               icon="bell"
               title="Enable notifications"
@@ -825,12 +787,10 @@ export function Sheet() {
       return (
         <>
           <T w={3} size={19} color={c.danger}>
-            {live ? 'Send an SOS?' : 'Practice SOS · demo only'}
+            Send an SOS?
           </T>
           <Note>
-            {live
-              ? 'Send a timestamped map location to your trusted contacts. Delivery isn’t guaranteed.'
-              : 'No messages or location will be sent.'}{' '}
+            Send a timestamped map location to your trusted contacts. Delivery is not guaranteed.
             This does not contact emergency services.
           </Note>
           <Entry
@@ -846,17 +806,15 @@ export function Sheet() {
             right={<Toggle label="Emergency sharing" value={alerts} act={alertsOn} />}
           />
           <Button
-            title={live ? 'Send SOS now' : 'Simulate SOS'}
+            title="Send SOS now"
             disabled={!data.contacts.length}
             kind="red"
             act={() =>
               job(async () => {
-                if (live) await update('sos', { point: await getFix(), live: alerts })
+                await update('sos', { point: await getFix(), live: alerts })
                 close()
                 toast(
-                  live
-                    ? 'SOS received by server. Delivery is not guaranteed.'
-                    : 'Demo complete · nothing was sent',
+                  'SOS received by server. Delivery is not guaranteed.'
                 )
               })
             }

@@ -1,6 +1,5 @@
 import React from 'react'
 import {
-  Image,
   Pressable,
   Switch,
   Text,
@@ -259,13 +258,9 @@ export function Avatar({
     <View
       style={[center, { width: size, height: size, borderRadius: size / 2, backgroundColor: c.tint }]}
     >
-      {p.photo ? (
-        <Image source={p.photo} style={{ width: size, height: size, borderRadius: size / 2 }} />
-      ) : (
         <T w={3} size={size * 0.36} color={c.main}>
           {p.name.slice(0, 1).toUpperCase()}
         </T>
-      )}
       {status && (
         <View
           style={{
