@@ -1,6 +1,6 @@
 # LiveTrack
 
-For live Android deployment, follow the [external service checklist](docs/go-live.md). The repository contains source. Build the web demo once before using the Windows launcher.
+For deployment, follow the [Android service checklist](docs/go-live.md) and [web finder and monthly plan setup](docs/finder.md). The repository contains source. Build the web demo once before using the Windows launcher.
 
 LiveTrack is an Android location-sharing project with a local, interactive demo. The demo starts on a map of San Francisco with fictional people and sample journeys. It never collects GPS fixes, uses Firebase, sends invitations or contacts emergency services. Use Profile to change the theme. The orange Demo indicator explains the sample data.
 
@@ -17,7 +17,7 @@ npm.cmd run build:web
 npm.cmd run preview
 ```
 
-Open [LiveTrack on this computer](http://127.0.0.1:8087). After the first build, only the last command is needed. For development, use `npm run web` instead. Web always uses the demo. Android uses the demo when `EXPO_PUBLIC_API_URL` is empty.
+Open [LiveTrack on this computer](http://127.0.0.1:8087). After the first build, only the last command is needed. For development, use `npm run web` instead. Leave EXPO_PUBLIC_API_URL empty for sample devices. The browser uses Leaflet with online street tiles and falls back to a limited area in the preview if tiles fail. A live deployment uses the same HTTPS origin for the browser, API and WebSocket.
 
 * Select someone on the map or in the list to view their last update and battery.
 * Select the circle name to switch groups. The plus button opens invitations.

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { View, ScrollView } from 'react-native'
+import { View, ScrollView, Platform } from 'react-native'
 import { live, api, saveFile, login, register, restore } from './platform'
 import { useStore, set, read, me, open, detail, job, update, toast, refresh, prefer } from './store'
 import { Fix, meters, when, expires, directions } from './model'
@@ -33,7 +33,7 @@ export function Auth() {
     [name, setName] = useState(''),
     [code, otp] = useState('')
   const titles: Record<string, string> = {
-    welcome: 'Stay close, wherever you are.',
+    welcome: 'Find your devices.',
     login: 'Welcome back',
     register: 'Create your account',
     phone: 'Use your phone number',
@@ -45,11 +45,7 @@ export function Auth() {
   function submit(method: string) {
     void job(async () => {
       const next = await login(method, method === 'code' ? code : value.trim(), pw, name.trim())
-      if (next === 'ready') {
-        await register()
-        await restore()
-        await refresh()
-      } else {
+      if (next !== 'ready') {
         go(next)
         if (next === 'verify' && method === 'verify') toast('Follow the link in your email first.')
       }
@@ -77,7 +73,8 @@ export function Auth() {
         {step === 'welcome' ? (
           <>
             <Note>
-              See your people on one map. You choose who can see you, for how long, and when to stop.
+              Sign in with the same account you use in LiveTrack on your phone. Each phone needs
+              location enabled in the app.
             </Note>
             <Entry
               icon="shield"
@@ -89,7 +86,8 @@ export function Auth() {
               title="Share on your terms"
               hint="Set a time limit or stop at any moment."
             />
-            <Button title="Get started" act={() => go('login')} />
+            <Button title="Continue with Google" act={() => submit('google')} />
+            <Button kind="soft" title="Use email" act={() => go('login')} />
           </>
         ) : step === 'sent' ? (
           <Note>If your email is registered, follow the link to reset your password.</Note>
@@ -138,15 +136,19 @@ export function Auth() {
             {step === 'login' && (
               <>
                 <Button title="Continue with Google" kind="soft" act={() => submit('google')} />
-                <Button
-                  title="Sign in by phone"
-                  kind="soft"
-                  act={() => {
-                    change('')
-                    go('phone')
-                  }}
-                />
-                <Button title="Create an account" kind="text" act={() => go('register')} />
+                {Platform.OS !== 'web' && (
+                  <>
+                    <Button
+                      title="Sign in by phone"
+                      kind="soft"
+                      act={() => {
+                        change('')
+                        go('phone')
+                      }}
+                    />
+                    <Button title="Create an account" kind="text" act={() => go('register')} />
+                  </>
+                )}
                 <Button title="Forgot password?" kind="text" act={() => go('reset')} />
               </>
             )}
@@ -430,6 +432,12 @@ export function Page() {
             </View>
             <Line />
             <Entry icon="smartphone" title="My devices" act={() => open('My devices')} />
+            <Entry
+              icon="star"
+              title="LiveTrack Plus"
+              hint="Monthly travel reports"
+              act={() => open('LiveTrack Plus')}
+            />
             <Entry icon="shield" title="Privacy & security" act={() => open('Privacy')} />
             <Entry icon="heart" title="Trusted contacts" act={() => open('Trusted contacts')} />
             <Entry icon="settings" title="Tracking settings" act={() => open('Settings')} />

@@ -23,7 +23,7 @@ export default function NativeMap({ people, focus, self, zoom, zones, layer, geo
   }
   useEffect(() => {
     if (ready.current) fit()
-  }, [focus, fixes.map((p) => p.id).join(), path.length])
+  }, [focus?.id,focus?.lat,focus?.lng, fixes.map((p) => p.id).join(), path.length])
   useEffect(() => {
     const d = zoom - previous.current
     previous.current = zoom

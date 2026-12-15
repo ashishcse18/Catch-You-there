@@ -26,6 +26,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ConsentTest {
     @Autowired MockMvc mock;
     @Autowired JdbcTemplate db;
+    @MockitoBean app.livetrack.service.Plans plans;
+    @Test void reportIsPaidAndScopedToTheSignedInDevice() throws Exception {
+        mock.perform(get("/api/report").header("Authorization","Bearer owner")).andExpect(status().isForbidden());
+        when(plans.active("owner")).thenReturn(true);
+        when(plans.active("other")).thenReturn(true);
+        send("owner","sharing","{\"active\":true,\"days\":7}");
+        send("owner","position","{\"lat\":10,\"lng\":20,\"recordedAt\":\""+Instant.now()+"\"}");
+        mock.perform(get("/api/report").header("Authorization","Bearer owner")).andExpect(jsonPath("$.samples").value(1));
+        mock.perform(get("/api/report").header("Authorization","Bearer other")).andExpect(jsonPath("$.samples").value(0));
+    }
     @MockitoBean Verifier verifier;
     private final Map<String,Identity> users=new HashMap<>();
     @BeforeEach void setup() throws Exception {

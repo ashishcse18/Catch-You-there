@@ -38,6 +38,7 @@ import {
   center,
 } from './ui'
 import { directions } from './model'
+import { Subscription } from './Subscription'
 
 function Scanner() {
   const [permission, request] = useCameraPermissions()
@@ -93,7 +94,10 @@ export function Sheet() {
   const more = (name: string) => () => open(name)
   const jump = (target: Member) => {
     navigate('Map')
-    set({ focus: { ...target } })
+    set({
+      focus: { ...target },
+      circle: data.devices.some((d) => d.id === target.id) ? '@devices' : '',
+    })
   }
   const link = () =>
     job(async () => {
@@ -110,6 +114,29 @@ export function Sheet() {
   ].filter((p, i, a) => a.findIndex((q) => q.id === p.id) === i)
   const minutes = [60, 480, 1440, 10080]
   switch (title) {
+    case 'LiveTrack Plus':
+      return <Subscription />
+    case 'Set up phone':
+      return (
+        <>
+          <Entry
+            icon="smartphone"
+            title="Install LiveTrack on the phone"
+            hint="Open the Android app and sign in with this same Google or verified email account."
+          />
+          <Entry
+            icon="map-pin"
+            title="Enable location on that phone"
+            hint="Turn on location sharing and allow Android location access. No other viewer is added."
+          />
+          <Entry
+            icon="navigation"
+            title="Optional background updates"
+            hint="Use Profile → Tracking settings on that phone. Android will display a notification."
+          />
+          <Button title="Done" act={close} />
+        </>
+      )
     case 'Demo mode':
       return (
         <>
@@ -120,7 +147,7 @@ export function Sheet() {
           <Entry
             icon="info"
             title="Map data"
-            hint="OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Sample portraits from Random User."
+            hint="Online map with OpenStreetMap data. Offline preview by OpenFreeMap and OpenMapTiles. Portraits from Random User."
           />
           <Button title="Back to LiveTrack" act={close} />
         </>
@@ -453,7 +480,11 @@ export function Sheet() {
           <Note>
             Choose who appears on your map. Circle membership alone never grants location access.
           </Note>
-          {[{ name: 'All connections', id: '' }, ...data.circles].map((item) => (
+          {[
+            { name: 'My devices', id: '@devices' },
+            { name: 'All connections', id: '' },
+            ...data.circles,
+          ].map((item) => (
             <Entry
               key={item.id}
               title={item.name}
@@ -593,15 +624,17 @@ export function Sheet() {
     case 'My devices':
       return (
         <>
-          {data.devices.map((d) => (
-            <Entry
-              key={d.id}
-              icon="smartphone"
-              title={d.name + (d.id === data.device ? ' · This phone' : '')}
-              hint={d.model + ' · ' + when(d.recordedAt || d.lastSeen)}
-              act={() => detail(d)}
-            />
-          ))}
+          {data.devices
+            .filter((d) => d.model !== 'LiveTrack Web')
+            .map((d) => (
+              <Entry
+                key={d.id}
+                icon="smartphone"
+                title={d.name + (d.id === data.device ? ' · This phone' : '')}
+                hint={d.model + ' · ' + when(d.recordedAt || d.lastSeen)}
+                act={() => detail(d)}
+              />
+            ))}
         </>
       )
     case 'Remove device':
@@ -618,7 +651,9 @@ export function Sheet() {
               ? 'Permanently delete all saved trips on this phone?'
               : account
                 ? 'Permanently delete your account and all associated devices, invitations and saved locations?'
-                : 'This ends sharing and removes the device and its history from this account.'}
+                : signout && Platform.OS === 'web'
+                  ? 'This ends your browser session. Your phones stay registered.'
+                  : 'This ends sharing and removes the device and its history from this account.'}
           </Note>
           <Button
             title={title}
@@ -627,7 +662,9 @@ export function Sheet() {
               job(async () => {
                 if (account || signout) {
                   await stop(true)
-                  await api(account ? '-account' : '-devices/' + data.device)
+                  if (signout && Platform.OS === 'web')
+                    await api('-devices/' + data.device).catch(() => {})
+                  else await api(account ? '-account' : '-devices/' + data.device)
                   close()
                   await logout()
                 } else {

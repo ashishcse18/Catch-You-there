@@ -1,3 +1,11 @@
 {$LIVETRACK_HOST} {
-    reverse_proxy 127.0.0.1:8080
+    @backend path /api/* /ws
+    handle @backend {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle {
+        root * /srv/livetrack
+        try_files {path} /index.html
+        file_server
+    }
 }

@@ -32,7 +32,7 @@ export const useStore = create<State>(() => ({
   data: live ? empty : example(),
   tab: 'Map',
   sheet: '',
-  circle: live ? '' : 'family',
+  circle: live ? '@devices' : 'family',
   selected: '',
   dark: false,
   offline: false,
@@ -65,7 +65,10 @@ export function me(d: Data): Member {
   const device = d.devices.find((p) => p.id === d.device)
   return { ...device, id: d.device, name: d.name, ownerId: d.uid }
 }
-export const everyone = (d: Data) => [me(d), ...d.people.filter((p) => !expires(p))]
+export const everyone = (d: Data) => [
+  ...(me(d).model === 'LiveTrack Web' ? [] : [me(d)]),
+  ...d.people.filter((p) => !expires(p)),
+]
 export function selectedPerson(s: State) {
   return [...everyone(s.data), ...s.data.devices].find((p) => p.id === s.selected)
 }
@@ -88,7 +91,7 @@ export function problem(e: any) {
             ? 'Unable to reach LiveTrack. Check your connection.'
             : e?.message || 'Something went wrong. Try again.'
 }
-export async function job(fn: () => Promise<void>) {
+export async function job(fn: () => Promise<unknown>) {
   if (read().busy) return
   set({ busy: true })
   try {

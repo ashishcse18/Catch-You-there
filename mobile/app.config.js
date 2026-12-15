@@ -48,5 +48,5 @@ module.exports = {
         ]
       : []),
   ],
-  extra: { live },
+  extra: { live, mapsConfigured: !!process.env.GOOGLE_MAPS_API_KEY },
 }

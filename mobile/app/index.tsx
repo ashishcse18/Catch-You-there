@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import Constants from 'expo-constants'
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated'
 import { MaterialCommunityIcons as M } from '@expo/vector-icons'
 import { live, connect, session, register, restore } from '../src/platform'
@@ -147,27 +148,31 @@ function Header() {
       {wide && <Nav />}
       <View style={[row, { gap: wide ? 22 : 12 }]}>
         {!wide && !live && <Demo />}
-        <Tap
-          label="SOS"
-          onPress={() => open('SOS')}
-          hover={c.pink}
-          style={[
-            row,
-            center,
-            {
-              backgroundColor: c.pink,
-              borderRadius: wide ? 14 : 20,
-              height: wide ? 42 : 36,
-              paddingHorizontal: wide ? 15 : 11,
-              gap: 6,
-            },
-          ]}
-        >
-          <M name="alarm-light-outline" size={19} color={c.danger} />
-          <T color={c.danger} w={3} size={14}>
-            SOS
-          </T>
-        </Tap>
+        {live && Platform.OS === 'web' ? (
+          <Round icon="log-out" label="Sign out" act={() => open('Sign out')} />
+        ) : (
+          <Tap
+            label="SOS"
+            onPress={() => open('SOS')}
+            hover={c.pink}
+            style={[
+              row,
+              center,
+              {
+                backgroundColor: c.pink,
+                borderRadius: wide ? 14 : 20,
+                height: wide ? 42 : 36,
+                paddingHorizontal: wide ? 15 : 11,
+                gap: 6,
+              },
+            ]}
+          >
+            <M name="alarm-light-outline" size={19} color={c.danger} />
+            <T color={c.danger} w={3} size={14}>
+              SOS
+            </T>
+          </Tap>
+        )}
         {wide && (
           <Tap label="My profile" onPress={() => navigate('Profile')}>
             <Avatar p={p} status size={42} />
@@ -193,6 +198,15 @@ function Sharing() {
     { data, offline } = useStore(),
     dev = me(data)
   const active = !!dev.active
+  if (live && Platform.OS === 'web')
+    return (
+      <Button
+        title={offline ? 'Reconnect' : 'Refresh devices'}
+        icon="refresh-cw"
+        kind="soft"
+        act={() => void refresh()}
+      />
+    )
   return (
     <View style={[row, { padding: 15, gap: 12, backgroundColor: c.tint, borderRadius: 17 }]}>
       <Tap
@@ -253,7 +267,10 @@ function CircleList({
     c = useC(),
     wide = useWide(),
     online = members.filter(liveNow).length
-  const name = data.circles.find((x) => x.id === circle)?.name || 'All connections'
+  const devices = circle === '@devices'
+  const name = devices
+    ? 'My devices'
+    : data.circles.find((x) => x.id === circle)?.name || 'All connections'
   const pan = PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 10,
     onPanResponderRelease: (_, g) => {
@@ -295,7 +312,8 @@ function CircleList({
           </View>
           <View style={[row, { gap: 8 }]}>
             <T color={c.muted} size={13}>
-              {members.length} {members.length === 1 ? 'member' : 'members'}
+              {members.length} {devices ? 'device' : 'member'}
+              {members.length === 1 ? '' : 's'}
             </T>
             <View style={{ backgroundColor: c.green, width: 6, height: 6, borderRadius: 4 }} />
             <T color={c.green} size={13} w={2}>
@@ -310,7 +328,16 @@ function CircleList({
             act={toggle}
           />
         )}
-        <Round label="Add connection" icon="plus" act={() => open('Add connection')} fill />
+        {devices ? (
+          <Round label="Set up phone" icon="plus" act={() => open('Set up phone')} fill />
+        ) : (
+          <Round
+            label="Find my devices"
+            icon="smartphone"
+            act={() => set({ circle: '@devices', focus: undefined })}
+            fill
+          />
+        )}
       </View>
       {wide || expanded ? (
         <>
@@ -329,7 +356,7 @@ function CircleList({
                 <Person p={p} self={p.id === data.device} />
               </React.Fragment>
             ))}
-            {members.length === 1 && (
+            {members.length === 1 && !devices && (
               <View style={{ padding: 10 }}>
                 <Button
                   title="Invite someone"
@@ -358,10 +385,15 @@ function CircleList({
                 size={useCompactWidth ? 11 : 14}
                 style={{ marginLeft: useCompactWidth ? 0 : 6, maxWidth: 80 }}
               >
-                {p.id === data.device ? 'You' : p.name.split(' ')[0]}
+                {devices ? p.name : p.id === data.device ? 'You' : p.name.split(' ')[0]}
               </T>
             </Tap>
           ))}
+        </View>
+      )}
+      {devices && !members.length && (
+        <View style={{ padding: 18 }}>
+          <T>Sign into LiveTrack on your Android phone and enable location. Tap + for setup.</T>
         </View>
       )}
       <View style={{ paddingHorizontal: 16, paddingBottom: wide ? 17 : 10, paddingTop: wide ? 6 : 0 }}>
@@ -380,18 +412,33 @@ function Dashboard() {
     [zoom, changeZoom] = useState(0)
   const [size, measure] = useState({ width: 0, height: 0 })
   const circle = data.circles.find((x) => x.id === s.circle)
-  const members = everyone(data).filter(
-    (p) =>
-      !circle ||
-      p.id === data.device ||
-      p.ownerId === circle.ownerId ||
-      data.members.some((m) => m.memberId === p.ownerId && m.circleId === circle.id),
-  )
-  const self = members[0]
+  const members =
+    s.circle === '@devices'
+      ? data.devices
+          .filter((d) => d.model !== 'LiveTrack Web')
+          .map((d) => ({
+            ...d,
+            place: hasFix(d)
+              ? undefined
+              : d.paused
+                ? 'Paused'
+                : d.active
+                  ? 'Waiting for GPS'
+                  : 'Location off',
+          }))
+      : everyone(data).filter(
+          (p) =>
+            !circle ||
+            p.id === data.device ||
+            p.ownerId === circle.ownerId ||
+            data.members.some((m) => m.memberId === p.ownerId && m.circleId === circle.id),
+        )
+  const self = me(data)
   const otherDevice = data.devices.find((d) => d.id === s.focus?.id && d.id !== data.device)
   const allowedRoute =
     s.routeOwner === data.device || members.some((m) => m.id === s.routeOwner && m.allowHistory)
-  const Base = live ? NativeMap : DemoMap
+  const googleMap = Platform.OS === 'android' && (live || !!Constants.expoConfig?.extra?.mapsConfigured)
+  const Base = googleMap || Platform.OS === 'web' ? NativeMap : DemoMap
   const selectGeo = useCallback((pin: Geo) => set({ pin }), [])
   const map = tab === 'Map' || pick || showRoute
   const panelWidth = wide ? Math.min(380, Math.max(328, size.width * 0.27)) : size.width
@@ -448,7 +495,11 @@ function Dashboard() {
                 self={data.device}
                 path={allowedRoute && (tab === 'History' || showRoute) ? s.route || [] : []}
                 zones={data.zones}
-                focus={s.focus}
+                focus={
+                  s.focus?.id === 'trip'
+                    ? s.focus
+                    : [...members, ...data.devices].find((d) => d.id === s.focus?.id)
+                }
                 layer={layer}
                 zoom={zoom}
                 geo={pick ? selectGeo : undefined}
@@ -477,11 +528,11 @@ function Dashboard() {
           <View style={[control, { position: 'absolute', top: wide ? 24 : 14, right: wide ? 24 : 14 }]}>
             {btn(
               'layers',
-              live ? 'Satellite view' : 'Show saved places',
+              googleMap ? 'Satellite view' : 'Show saved places',
               () => {
                 changeLayer(!layer)
                 toast(
-                  live
+                  googleMap
                     ? layer
                       ? 'Street map'
                       : 'Satellite map'
@@ -681,7 +732,16 @@ export default function Home() {
         } catch (e) {
           toast(problem(e))
         }
-      else set({ data: empty })
+      else
+        set({
+          data: empty,
+          selected: '',
+          sheet: '',
+          route: [],
+          focus: undefined,
+          tab: 'Map',
+          circle: '@devices',
+        })
       load(false)
     })
   }, [])
